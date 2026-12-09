@@ -1,0 +1,94 @@
+# MicroShop - moi truong local
+#
+#   Moi service tu build image tu Dockerfile trong thu muc cua no (multi-stage, khong can build jar truoc).
+#   Chay core:            docker compose up -d --build
+#   Chay kem monitoring:  docker compose --profile observability up -d --build
+#   Xoa sach (ca data):   docker compose --profile observability down -v
+#
+# Port tren may host:
+#   8080 api-gateway (UI + /api)   9000 auth-service (trang login SSO)   8081 product-service (Swagger)
+#   8090 kafka-ui                  9092 kafka      6379 redis
+#   Postgres (moi service 1 instance): 5432 auth-db, 5433 product-db, 5434 order-db,
+#                                      5435 payment-db, 5436 notification-db
+#   observability: 3000 grafana, 9090 prometheus, 5601 kibana, 9200 elasticsearch
+
+name: microshop
+
+# Cau hinh chung cho 5 Postgres. Moi service co 1 instance rieng (Database per service):
+# container, volume, user, password deu tach biet -> service A khong the "nhin" thay data cua B.
+x-postgres: &postgres
+  image: postgres:18
+  restart: unless-stopped
+  mem_limit: 256m
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+
+x-service: &service
+  restart: unless-stopped
+  mem_limit: 512m
+  labels:
+    microshop.logs: "true"          # Filebeat chi thu log cua container co label nay
+  environment: &service-env
+    LOG_FORMAT: ecs                 # log JSON (Elastic Common Schema) -> ELK parse duoc
+    DB_PORT: "5432"                 # trong mang docker moi DB deu nghe 5432; DB_HOST dat rieng tung service
+    KAFKA_BOOTSTRAP: kafka:29092
+    REDIS_HOST: redis
+    # Browser thay auth-service o localhost:9000, con container thay o auth-service:9000.
+    # Token luon co iss = AUTH_PUBLIC_URL nen moi service validate theo dia chi nay.
+    AUTH_PUBLIC_URL: http://localhost:9000
+    AUTH_INTERNAL_URL: http://auth-service:9000
+    PRODUCT_SERVICE_URL: http://product-service:8081
+    # Bat tracing: moi request co traceId, di xuyen qua REST va Kafka
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+
+services:
+  # ---------------------------------------------------------------- databases (1 service = 1 Postgres)
+  # Moi DB 1 port host khac nhau: de chay service trong IDE hoac mo bang DBeaver/pgAdmin.
+
+  product-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: product_db
+      POSTGRES_USER: product_svc
+      POSTGRES_PASSWORD: product_pwd
+    ports: ["5433:5432"]
+    volumes: [product-db-data:/var/lib/postgresql]
+
+  order-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: order_svc
+      POSTGRES_PASSWORD: order_pwd
+    ports: ["5434:5432"]
+    volumes: [order-db-data:/var/lib/postgresql]
+
+  product-service:
+    <<: *service
+    build: ./product-service
+    environment:
+      <<: *service-env
+      DB_HOST: product-db
+    ports: ["8081:8081"]
+    healthcheck: { test: ["CMD", "healthcheck", "8081"], interval: 5s, timeout: 3s, retries: 40, start_period: 20s }
+    depends_on:
+      product-db: { condition: service_healthy}
+
+  order-service:
+    <<: *service
+    build: ./order-service
+    environment:
+      <<: *service-env
+      DB_HOST: order-db
+    ports: ["8082:8082"]
+    healthcheck: { test: ["CMD", "healthcheck", "8082"], interval: 5s, timeout: 3s, retries: 40, start_period: 20s }
+    depends_on:
+      order-db: { condition: service_healthy }
+      product-service: { condition: service_healthy }
+
+volumes:
+  product-db-data:
+  order-db-data:

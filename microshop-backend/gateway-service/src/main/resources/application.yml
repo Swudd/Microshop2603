@@ -1,0 +1,89 @@
+spring:
+  application:
+    name: gateway-service
+
+  cloud:
+    gateway:
+      server:
+        port: 8080
+        webflux:
+          httpclient:
+            connect-timeout: 2000      # ms
+            response-timeout: 5s
+          default-filters:
+            # Khong de cookie cua browser (session gateway, XSRF) lot xuong service phia sau
+            - RemoveRequestHeader=Cookie
+            # Luu session truoc khi forward (TokenRelay co the vua refresh token)
+            - SaveSession
+            # Lay access token trong session -> header "Authorization: Bearer ..."
+            - TokenRelay=
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 20    # request/giay
+                redis-rate-limiter.burstCapacity: 40
+                key-resolver: "#{@userKeyResolver}"
+          routes:
+            - id: auth-service
+              uri: ${AUTH_INTERNAL_URL:http://localhost:9000}
+              predicates:
+                - Path=/api/users/**,/api/admin/users/**
+              filters:
+                - name: CircuitBreaker
+                  args: { name: auth, fallbackUri: "forward:/fallback/auth-service" }
+
+            - id: product-service
+              uri: ${PRODUCT_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/products/**
+              filters:
+                - name: CircuitBreaker
+                  args: { name: product, fallbackUri: "forward:/fallback/product-service" }
+                - name: Retry               # chi retry GET (idempotent), KHONG retry POST tao don!
+                  args: { retries: 2, methods: GET, series: SERVER_ERROR }
+
+            - id: order-service
+              uri: ${ORDER_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/cart/**,/api/orders/**,/api/admin/orders/**
+              filters:
+                - name: CircuitBreaker
+                  args: { name: order, fallbackUri: "forward:/fallback/order-service" }
+
+            - id: payment-service
+              uri: ${PAYMENT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/wallet/**
+              filters:
+                - name: CircuitBreaker
+                  args: { name: payment, fallbackUri: "forward:/fallback/payment-service" }
+
+            - id: notification-service
+              uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/notifications/**
+              filters:
+                - name: CircuitBreaker
+                  args: { name: notification, fallbackUri: "forward:/fallback/notification-service" }
+
+            # Swagger tap trung: /v3/api-docs/{service} -> /v3/api-docs cua service do.
+            # Browser chi can goi gateway, service van nam trong mang docker (khong mo port).
+            - id: product-api-docs
+              uri: ${PRODUCT_SERVICE_URL:http://localhost:8081}
+              predicates: [ "Path=/v3/api-docs/product-service" ]
+              filters: [ "SetPath=/v3/api-docs" ]
+            - id: order-api-docs
+              uri: ${ORDER_SERVICE_URL:http://localhost:8082}
+              predicates: [ "Path=/v3/api-docs/order-service" ]
+              filters: [ "SetPath=/v3/api-docs" ]
+            - id: payment-api-docs
+              uri: ${PAYMENT_SERVICE_URL:http://localhost:8083}
+              predicates: [ "Path=/v3/api-docs/payment-service" ]
+              filters: [ "SetPath=/v3/api-docs" ]
+            - id: notification-api-docs
+              uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8084}
+              predicates: [ "Path=/v3/api-docs/notification-service" ]
+              filters: [ "SetPath=/v3/api-docs" ]
+            - id: auth-api-docs
+              uri: ${AUTH_INTERNAL_URL:http://localhost:9000}
+              predicates: [ "Path=/v3/api-docs/auth-service" ]
+              filters: [ "SetPath=/v3/api-docs" ]
