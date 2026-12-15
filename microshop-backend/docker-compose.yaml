@@ -48,6 +48,15 @@ services:
   # ---------------------------------------------------------------- databases (1 service = 1 Postgres)
   # Moi DB 1 port host khac nhau: de chay service trong IDE hoac mo bang DBeaver/pgAdmin.
 
+  auth-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_svc
+      POSTGRES_PASSWORD: auth_pwd
+    ports: [ "5432:5432" ]
+    volumes: [ auth-db-data:/var/lib/postgresql ]
+
   product-db:
     <<: *postgres
     environment:
@@ -92,3 +101,4 @@ services:
 volumes:
   product-db-data:
   order-db-data:
+  auth-db-data:
