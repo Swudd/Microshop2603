@@ -4,7 +4,6 @@ package vti.dtn.authservice.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.List;
-import com.nimbusds.jose.jwk.RSAKey;
 
 /**
  * Cau hinh rieng cua auth-service (prefix "microshop.auth" trong application.yml).

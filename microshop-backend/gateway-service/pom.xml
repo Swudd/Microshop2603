@@ -29,6 +29,7 @@
 	<properties>
 		<java.version>25</java.version>
 		<spring-cloud.version>2026.0.0</spring-cloud.version>
+        <springdoc.version>3.2.0</springdoc.version>
 	</properties>
 	<dependencies>
         <dependency>
@@ -53,6 +54,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
+            <!-- Xuat OpenAPI tai /v3/api-docs, Swagger UI tap trung o api-gateway -->
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
 	</dependencies>
 	<dependencyManagement>
