@@ -3,10 +3,7 @@ server:
 
 spring:
   application:
-    name: api-gateway
-  threads:
-    virtual:
-      enabled: true
+    name: gateway-service
 
   data:
     redis:
@@ -19,10 +16,12 @@ spring:
     redis:
       namespace: microshop:gateway:session
 
+
   security:
     oauth2:
       client:
         registration:
+          # client-id / secret / redirect-uri phai khop client "api-gateway" dang ky ben auth-service (BootstrapData)
           microshop:
             provider: microshop
             client-id: api-gateway
@@ -32,8 +31,8 @@ spring:
             scope: openid,profile,email
         provider:
           # Khong dung issuer-uri (discovery) vi browser va gateway thay auth-service o 2 dia chi khac nhau:
-          #   browser  -> http://localhost:9000      (authorization-uri)
-          #   gateway  -> http://auth-service:9000   (token, jwks, userinfo: goi trong mang docker)
+          #   browser -> http://localhost:9000 (authorization-uri)
+          #   gateway -> http://auth-service:9000 (token, jwks, userinfo: goi trong mang docker)
           microshop:
             authorization-uri: ${AUTH_PUBLIC_URL:http://localhost:9000}/oauth2/authorize
             token-uri: ${AUTH_INTERNAL_URL:http://localhost:9000}/oauth2/token
@@ -44,7 +43,6 @@ spring:
         jwt:
           issuer-uri: ${AUTH_PUBLIC_URL:http://localhost:9000}
           jwk-set-uri: ${AUTH_INTERNAL_URL:http://localhost:9000}/oauth2/jwks
-
   cloud:
     gateway:
       server:
