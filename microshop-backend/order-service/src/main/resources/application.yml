@@ -40,6 +40,22 @@ spring:
   mvc:
     problemdetails:
       enabled: true           # loi tra ve application/problem+json (RFC 9457)
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+    consumer:
+      group-id: ${spring.application.name}
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    # Truyen traceId qua Kafka header -> tren Kibana thay duoc ca chuoi gateway -> order -> payment
+    template:
+      observation-enabled: true
+    listener:
+      observation-enabled: true
 
 microshop:
   product-service-url: ${PRODUCT_SERVICE_URL:http://localhost:8081}
