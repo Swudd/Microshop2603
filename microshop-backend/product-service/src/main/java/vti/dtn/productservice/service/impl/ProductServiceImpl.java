@@ -1,6 +1,9 @@
 package vti.dtn.productservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vti.dtn.productservice.common.entity.Product;
@@ -31,8 +34,13 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PageResponse<ProductResponse> search(String q, int page, int size) {
-        return null;
+        Page<Product> result = productRepository.findByActiveTrueAndNameContainingIgnoreCase(
+                q, PageRequest.of(page, size, Sort.by("name")));
+        return new PageResponse<>(
+                result.map(ProductResponse::from).getContent(),
+                page, size, result.getTotalElements(), result.getTotalPages());
     }
 
     @Override
