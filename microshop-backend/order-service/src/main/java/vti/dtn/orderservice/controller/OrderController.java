@@ -1,6 +1,7 @@
 package vti.dtn.orderservice.controller;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -26,6 +27,7 @@ import java.util.UUID;
  * POST /api/orders/{id}/payment     202 | 404 | 409        yeu cau thanh toan
  * </pre>
  */
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/orders")
@@ -36,6 +38,7 @@ public class OrderController {
 
     @PostMapping
     public ResponseEntity<OrderResponse> checkout(@AuthenticationPrincipal Jwt jwt) {
+        log.info("Checkout|start");
         OrderResponse created = orderService.checkout(jwt.getSubject(), jwt.getClaimAsString(USERNAME_CLAIM));
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
@@ -46,6 +49,7 @@ public class OrderController {
 
     @GetMapping
     public List<OrderResponse> mine(@AuthenticationPrincipal Jwt jwt) {
+        log.info("mine|start");
         return orderService.findMine(jwt.getSubject());
     }
 
@@ -56,6 +60,7 @@ public class OrderController {
 
     @PostMapping("/{id}/payment")
     public ResponseEntity<OrderResponse> pay(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        log.info("pay|start|id|{}", id);
         return ResponseEntity.accepted().body(orderService.requestPayment(id, jwt.getSubject()));
     }
 }

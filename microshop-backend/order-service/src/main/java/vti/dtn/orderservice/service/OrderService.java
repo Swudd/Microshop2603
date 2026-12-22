@@ -2,6 +2,7 @@ package vti.dtn.orderservice.service;
 
 import vti.dtn.orderservice.common.response.order.OrderResponse;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,4 +16,8 @@ public interface OrderService {
     OrderResponse requestPayment(UUID id, String userId);
 
     List<OrderResponse> findAll();
+
+    void markPaid(UUID orderId, BigDecimal amount);
+
+    void markPaymentFailed(UUID orderId, String reason);
 }
