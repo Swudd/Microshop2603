@@ -1,7 +1,7 @@
-package config;
+package vti.dtn.paymentservice.config;
 
 
-import events.Topics;
+import vti.dtn.paymentservice.events.Topics;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.context.annotation.Bean;

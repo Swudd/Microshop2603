@@ -1,7 +1,7 @@
-package controller;
+package vti.dtn.paymentservice.controller;
 
-import entity.Wallet;
-import entity.WalletTransaction;
+import vti.dtn.paymentservice.entity.Wallet;
+import vti.dtn.paymentservice.entity.WalletTransaction;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
@@ -11,8 +11,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import repository.WalletTransactionRepository;
-import service.WalletService;
+import vti.dtn.paymentservice.repository.WalletTransactionRepository;
+import vti.dtn.paymentservice.service.WalletService;
 
 import java.math.BigDecimal;
 import java.time.Instant;

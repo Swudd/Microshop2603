@@ -78,6 +78,14 @@ public class SecurityConfig {
         return resolver;
     }
 
+    @Bean
+    WebFilter csrfCookieWebFilter() {
+        return (exchange, chain) -> {
+            Mono<CsrfToken> token = exchange.getAttribute(CsrfToken.class.getName());
+            return (token != null ? token.then() : Mono.<Void>empty()).then(chain.filter(exchange));
+        };
+    }
+
     /** Chi request bang cookie session moi can CSRF. Request mang Bearer token thi khong (browser khong tu gui header nay). */
     private static ServerWebExchangeMatcher csrfRequiredMatcher() {
         Set<HttpMethod> safe = Set.of(HttpMethod.GET, HttpMethod.HEAD, HttpMethod.OPTIONS, HttpMethod.TRACE);

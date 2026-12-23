@@ -1,6 +1,6 @@
-package repository;
+package vti.dtn.paymentservice.repository;
 
-import entity.WalletTransaction;
+import vti.dtn.paymentservice.entity.WalletTransaction;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

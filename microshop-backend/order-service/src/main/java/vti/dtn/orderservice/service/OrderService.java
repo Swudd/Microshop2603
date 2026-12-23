@@ -20,4 +20,5 @@ public interface OrderService {
     void markPaid(UUID orderId, BigDecimal amount);
 
     void markPaymentFailed(UUID orderId, String reason);
+    List<OrderResponse> findAllOrders();
 }

@@ -1,11 +1,11 @@
-package service;
+package vti.dtn.paymentservice.service;
 
 //import com.microshop.payment.events.OrderEvent.PaymentRequested;
 //import com.microshop.payment.events.PaymentEvent;
-import entity.Wallet;
-import entity.WalletTransaction;
-import events.OrderEvent;
-import events.PaymentEvent;
+import vti.dtn.paymentservice.entity.Wallet;
+import vti.dtn.paymentservice.entity.WalletTransaction;
+import vti.dtn.paymentservice.events.OrderEvent;
+import vti.dtn.paymentservice.events.PaymentEvent;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,8 +13,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import repository.WalletRepository;
-import repository.WalletTransactionRepository;
+import vti.dtn.paymentservice.repository.WalletRepository;
+import vti.dtn.paymentservice.repository.WalletTransactionRepository;
 
 import java.math.BigDecimal;
 import java.time.Instant;

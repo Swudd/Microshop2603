@@ -1,4 +1,4 @@
-package entity;
+package vti.dtn.paymentservice.entity;
 
 import jakarta.persistence.*;
 

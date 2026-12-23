@@ -11,6 +11,7 @@ import vti.dtn.orderservice.service.OrderService;
 
 import java.util.List;
 
+
 @RestController
 @RequestMapping("/api/admin/orders")
 @RequiredArgsConstructor
@@ -21,10 +22,6 @@ public class AdminOrderController {
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public List<OrderResponse> findAll() {
-
-        return orderService.findAllOrders()
-                .stream()
-                .map(OrderResponse::from)
-                .toList();
+        return orderService.findAllOrders();
     }
 }

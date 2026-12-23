@@ -1,6 +1,6 @@
-package repository;
+package vti.dtn.paymentservice.repository;
 
-import entity.Wallet;
+import vti.dtn.paymentservice.entity.Wallet;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

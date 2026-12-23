@@ -1,9 +1,9 @@
-package service;
+package vti.dtn.paymentservice.service;
 
 
-import events.OrderEvent;
-import events.PaymentEvent;
-import events.Topics;
+import vti.dtn.paymentservice.events.OrderEvent;
+import vti.dtn.paymentservice.events.PaymentEvent;
+import vti.dtn.paymentservice.events.Topics;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;

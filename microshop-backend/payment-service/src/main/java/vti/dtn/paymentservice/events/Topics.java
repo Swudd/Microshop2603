@@ -1,4 +1,4 @@
-package events;
+package vti.dtn.paymentservice.events;
 
 /** Ten topic Kafka. Moi service chi publish len topic cua chinh minh. */
 public final class Topics {

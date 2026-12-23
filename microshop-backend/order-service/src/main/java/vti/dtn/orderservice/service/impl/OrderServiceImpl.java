@@ -151,4 +151,11 @@ public class OrderServiceImpl implements OrderService {
             }
         });
     }
+    @Override
+    @Transactional(readOnly = true)
+    public List<OrderResponse> findAllOrders() {
+        return orders.findAll().stream()
+                .map(OrderResponse::from)
+                .toList();
+    }
 }

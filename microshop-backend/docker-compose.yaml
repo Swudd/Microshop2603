@@ -193,6 +193,85 @@ services:
       redis: { condition: service_healthy }
       auth-service: { condition: service_healthy }
 
+  payment-service:
+    <<: *service
+    build: ./payment-service
+    environment:
+      <<: *service-env
+      DB_HOST: payment-db
+    healthcheck: { test: [ "CMD", "healthcheck", "8083" ], interval: 5s, timeout: 3s, retries: 40, start_period: 20s }
+    depends_on:
+      payment-db: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      auth-service: { condition: service_healthy }
+
+  notification-service:
+    <<: *service
+    build: ./notification-service
+    environment:
+      <<: *service-env
+      DB_HOST: notification-db
+    healthcheck: { test: [ "CMD", "healthcheck", "8084" ], interval: 5s, timeout: 3s, retries: 40, start_period: 20s }
+    depends_on:
+      notification-db: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      auth-service: { condition: service_healthy }
+
+  elasticsearch:
+    image: elasticsearch:9.5.5
+    profiles: [ observability ]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"          # chi cho demo local
+      # Laptop sinh vien hay day o dia (>90%) -> ES khoa shard, Kibana treo. Tat nguong cho demo.
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    mem_limit: 1g
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    ports: [ "9200:9200" ]
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health > /dev/null" ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  logstash:
+    image: logstash:9.5.5
+    profiles: [ observability ]
+    environment:
+      LS_JAVA_OPTS: -Xms256m -Xmx256m
+      XPACK_MONITORING_ENABLED: "false"
+    volumes:
+      - ./docker/logstash/pipeline:/usr/share/logstash/pipeline:ro
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+
+  filebeat:
+    image: elastic/filebeat:9.5.5
+    profiles: [ observability ]
+    user: root                                  # can quyen doc docker.sock va log container
+    command: [ "filebeat", "-e", "--strict.perms=false" ]
+    volumes:
+      - ./docker/filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    depends_on: [ logstash ]
+
+  kibana:
+    image: kibana:9.5.5
+    profiles: [ observability ]
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    ports: [ "5601:5601" ]
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fs http://localhost:5601/api/status | grep -q '\"level\":\"available\"'" ]
+      interval: 10s
+      timeout: 5s
+      retries: 40
+
 volumes:
   product-db-data:
   order-db-data:
@@ -200,3 +279,4 @@ volumes:
   payment-db-data:
   notification-db-data:
   kafkadata:
+  esdata:
